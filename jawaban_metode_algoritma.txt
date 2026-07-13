@@ -1,0 +1,547 @@
+================================================================================
+JAWABAN METODE PENGEMBANGAN WEB & ALGORITMA
+PROYEK: MEBEL MAAFF (Custom Furniture E-Commerce D2C)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. METODE PENGEMBANGAN WEB (SOFTWARE DEVELOPMENT METHODOLOGY)
+--------------------------------------------------------------------------------
+
+Metode utama yang digunakan: WATERFALL (Model Air Terjun)
+Pendukung: PROTOTYPE MODEL (untuk fase desain UI)
+
+ALASAN PEMILIHAN WATERFALL:
+
+Bukti artefak di project menunjukkan alur SEQUENTIAL (fase demi fase,
+tidak overlap), yang merupakan ciri khas Waterfall:
+
+  [FASE 1] Requirements  --> [FASE 2] Design  --> [FASE 3] Implementation
+                                                                    |
+                                                              [FASE 4] Testing
+
+A. FASE 1 - REQUIREMENTS (Analisis Kebutuhan)
+   Artefak: Pengembangan-ECommerce-Custom-Furniture-untuk-Mebel-Maaff.pdf
+           (1.6 MB, dokumen spesifikasi lengkap)
+           + extract_pdf.py (script untuk ekstrak teks dari PDF)
+
+   Isi requirements (terlihat di CLAUDE.md & PDF):
+   - 6 fitur utama: Configurator, Order Management + Split Payment,
+     Live Tracking, Shipping Integration, Portfolio, dll.
+   - Skema DB: Product, Order, OrderItem, TrackingUpdate.
+   - Status workflow: pending -> production -> qc -> ready -> shipped
+     -> delivered.
+   - Stack: Laravel 11, Tailwind v4, SQLite.
+
+   Ciri Waterfall di fase ini: Requirements DIKUNCI di awal (frozen),
+   tidak berubah selama development.
+
+   Alasan Waterfall cocok di fase ini:
+   1) Kebutuhan customer (Mebel Maaff) SUDAH JELAS dari awal: mereka
+      sudah punya workshop, sudah tahu flow produksi, sudah tahu
+      payment method (DP 50%). Tidak ada eksperimen kebutuhan.
+   2) Dokumen PDF yang detail = SRS (Software Requirements
+      Specification) yang formal. Cocok dengan Waterfall yang
+      menekankan dokumentasi lengkap di setiap fase.
+   3) Klien (Mebel Maaff) lebih mudah menyetujui requirements
+      dalam bentuk dokumen PDF daripada cerita user.
+
+B. FASE 2 - DESIGN (Desain Sistem & UI)
+   Artefak: stitch_mebel_maaff_custom_e_commerce.zip
+            Berisi:
+            - mebel_maaff_prd.txt (PRD)
+            - mebel_maaff_homepage/code.html + screen.png
+            - custom_order_builder/code.html + screen.png
+            - order_tracking_cek_resi/code.html + screen.png
+            - portfolio_catalog/code.html + screen.png
+            - artisanal_direct/DESIGN.md
+
+   Di sini Waterfall BERIRISAN dengan PROTOTYPE MODEL:
+   - Waterfall -> desain formal: ERD database, struktur MVC, routes,
+     desain system (font, color palette, spacing).
+   - Prototype -> Stitch (Google AI design tool) menghasilkan
+     high-fidelity HTML prototype + screenshot untuk setiap halaman
+     SEBELUM coding Laravel.
+
+   Ciri Waterfall-Prototype di fase ini:
+   - Desain selesai & di-approve (terlihat dari screen.png yang
+     detail) SEBELUM developer mulai coding.
+   - Handoff desain ke developer terjadi SETELAH prototype lengkap.
+
+   Alasan Waterfall + Prototype cocok di fase ini:
+   1) Meminimalkan revisi besar di tengah coding. Klien bisa
+      approve tampilan dulu (lewat screen.png Stitch) sebelum
+      Laravel dibangun. Ini kelemahan Agile yang sering muncul:
+      UI berubah-ubah tiap sprint.
+   2) Prototype HTML dari Stitch mempercepat coding Laravel karena
+      developer tinggal konversi ke Blade + Tailwind. Tidak
+      mulai dari nol.
+   3) Untuk klien tradisional (UMKM mebel), mereka lebih mudah
+      menilai "gambar" daripada "diagram UML". Prototype visual
+      cocok untuk mereka.
+
+C. FASE 3 - IMPLEMENTATION (Pengkodean)
+   Artefak: mebel-maaff/ (Laravel 11 + PHP 8.4)
+            - app/Models/ (9 model Eloquent)
+            - app/Http/Controllers/ (PageController, OrderController,
+              Admin/*)
+            - app/Services/ (PriceCalculatorService, dll)
+            - resources/views/ (Blade templates)
+            - routes/web.php
+
+   Ciri Waterfall di fase ini:
+   - Coding dilakukan SETELAH requirements & design disetujui.
+   - Tidak ada iterasi requirements di tengah coding (tidak ada
+     backlog yang berubah-ubah seperti Agile).
+   - Developer fokus translate design Stitch ke Blade + Tailwind.
+
+   Implementasi dibantu AI agent (Claude Code + skill impeccable +
+   design-taste-frontend) untuk:
+   - Auto-generate kode Laravel dari pola design.
+   - Polish UI sesuai design system di PRODUCT.md.
+   - Tapi INI BUKAN metodologi, hanya alat bantu. Metodologi tetap
+     Waterfall (sequential phase), hanya execution-nya
+     di-ACCELERATE oleh AI.
+
+   Alasan Waterfall cocok di fase ini:
+   1) STRUKTUR PROJECT LARAVEL = WATERFALL BY DEFAULT. Laravel punya
+      folder Models, Views, Controllers yang sudah terpisah --
+      sesuai dengan pemisahan fase Waterfall.
+   2) TIM KECIL (bahkan 1 orang developer dengan AI assist). Agile
+      butuh tim 3-9 orang untuk sprint planning, daily standup,
+      dll. Tidak efektif untuk tim sekecil ini.
+   3) TIMELINE YANG PASTI. Klien UMKM butuh kepastian kapan
+      website jadi. Waterfall punya milestone yang jelas (selesai
+      tiap fase), lebih mudah dikomunikasikan.
+
+D. FASE 4 - TESTING (Pengujian)
+   Artefak: tests/Feature/ExampleTest.php
+            tests/Unit/ExampleTest.php
+            phpunit.xml (konfigurasi PHPUnit)
+
+   Ciri Waterfall di fase ini:
+   - Testing dilakukan SETELAH implementation, BUKAN sepanjang
+     project (bandingkan dengan TDD/Agile).
+   - phpunit.xml disiapkan di akhir untuk pengujian formal.
+
+   Catatan: Unit/Feature tests masih berupa stub default Laravel.
+   Ini kelemahan Waterfall untuk project ini: testing kurang
+   mendalam. Idealnya ada test untuk PriceCalculatorService,
+   OrderController, dll.
+
+   Alasan Waterfall cocok di fase ini:
+   1) Untuk project web e-commerce skala UMKM, testing mendalam
+      (unit test per method) sering overkill. Smoke test
+      (cek halaman bisa diakses) cukup.
+   2) Acceptance test = "apakah customer bisa order & tracking
+      via browser". Lebih manusiawi daripada automated test.
+
+E. RINGKASAN ALASAN WATERFALL DIPILIH UNTUK MEBEL MAAFF:
+
+   1) Requirements SUDAH JELAS & STABIL di awal (PDF 1.6 MB).
+      Waterfall = tepat untuk requirement yang tidak berubah.
+   2) Tim KECIL. Agile butuh tim 3-9 orang; tim ini jelas kecil
+      (1 developer + AI assist). Waterfall lebih realistis.
+   3) Klien UMKM BUTUH KEPASTIAN. Waterfall punya milestone
+      & deliverable yang jelas (PDF -> design -> kode -> jadi).
+      Klien mudah paham "minggu depan design, bulan depan
+      coding".
+   4) Tidak ada experimental feature. Semua fitur (configurator,
+      tracking, split payment) sudah lazim di e-commerce. Tidak
+      perlu R&D sprint seperti Agile.
+   5) Prototype visual (Stitch) lebih meyakinkan klien UMKM
+      daripada user story. Waterfall + Prototype = hybrid yang
+      cocok untuk kondisi ini.
+   6) Dokumentasi lengkap (PDF, PRD, DESIGN.md, PRODUCT.md,
+      CLAUDE.md) sesuai dengan kultur Waterfall yang
+      document-driven.
+
+F. METODE YANG TIDAK DIPILIH (dan alasannya):
+
+   - AGILE/SCRUM: Butuh tim multi-orang, sprint planning, daily
+     standup, product backlog dinamis. Terlalu berat untuk
+     project skala ini. Klien UMKM juga tidak familiar dengan
+     konsep sprint review.
+
+   - XP (Extreme Programming): Butuh pair programming, TDD
+     ketat, continuous integration. Butuh developer senior &
+     disiplin tinggi. Tests di project ini masih stub -> XP
+     tidak diterapkan.
+
+   - RAD (Rapid Application Development): Mirip Waterfall tapi
+     dengan fokus prototype & user involvement tinggi. Bisa
+     dibilang project ini PUNYA elemen RAD (Stitch prototype),
+     tapi tidak full RAD karena tidak ada workshop反复 dengan
+     user.
+
+   - SPIRAL: Butuh risk analysis tiap iterasi. Untuk project
+     web e-commerce dengan teknologi mature (Laravel), risikonya
+     rendah. Spiral overkill.
+
+--------------------------------------------------------------------------------
+2. ALGORITMA YANG DIGUNAKAN UNTUK MENCAPAI TARGET PASAR
+--------------------------------------------------------------------------------
+
+Target pasar: ORANG BARU yang belum pernah tahu Mebel Maaff
+Masalah: Brand awalnya hanya dikenal dari mulut ke mulut. Bagaimana
+membuat orang yang BELUM kenal Mebel Maaff bisa TAHU -> PERCAYA ->
+ORDER -> loyal.
+
+Daftar algoritma formal yang terimplementasi di project ini:
+
+A. FINITE STATE MACHINE (FSM) - Mesin Status Berhingga
+   Lokasi: app/Http/Controllers/OrderController.php (method show)
+           + Admin/OrderController.php (updateStatus)
+           + app/Services/PaymentService.php (processCallback)
+   Representasi: Tabel transisi status pesanan
+
+   States (8 state):
+     S0 = pending
+     S1 = materials (Menunggu Bahan)
+     S2 = cutting (Pemotongan & Perakitan)
+     S3 = finishing (Finishing)
+     S4 = qc (Pemeriksaan Kualitas)
+     S5 = ready (Siap Kirim)
+     S6 = shipped (Dikirim)
+     S7 = delivered (Terkirim)
+
+   Transisi yang valid (contoh):
+     pending   -> production   (DP lunas, dari PaymentService)
+     materials -> cutting
+     cutting   -> finishing
+     finishing -> qc
+     qc        -> ready
+     ready     -> shipped
+     shipped   -> delivered
+
+   Kompleksitas: O(1) untuk cek transisi valid (pakai array
+   in_array atau match expression).
+
+   Mengapa FSM dipakai untuk capai target pasar baru:
+   1) MASALAH UTAMA: Customer baru TIDAK PUNYA RELASI PERSONAL
+      dengan Mebel Maaff. Trust harus dibangun CARA LAIN.
+      FSM + foto bukti kerja di tiap state = trust-substitute
+      untuk relasi personal word-of-mouth.
+   2) Menghilangkan KECEMASAN "UANG HILANG" yang lazim terjadi
+      saat DP ke workshop tak dikenal. Customer bisa lihat di
+      state apa order mereka -- transparansi = trust.
+   3) Customer yang puas = evangelist baru. FSM membantu ubah
+      customer baru jadi promoter word-of-mouth yang baru ->
+      target pasar makin meluas dari waktu ke waktu.
+
+B. DETERMINISTIC LINEAR PRICING FORMULA - Formula Harga Deterministik
+   Lokasi: app/Services/PriceCalculatorService.php
+   Bentuk: Formula matematika deterministik (hasil = f(input))
+
+   Formula:
+     area_m2    = (length_cm * width_cm) / 10000
+     unit_price = (area_m2 * material_price)
+                  + finishing_cost
+                  + labor_cost
+     subtotal   = unit_price * quantity
+
+   Sifat algoritma:
+   - DETERMINISTIK: input sama -> output selalu sama
+   - LINEAR: tidak ada loop/percabangan kompleks (O(1))
+   - LOOKUP TABLE: material/finishing/labor price disimpan di
+     array asosiatif (hash table internal PHP)
+
+   Mengapa formula ini dipakai untuk capai target pasar baru:
+   1) ORANG BARU TAKUT HARGA TIDAK TRANSPARAN. Workshop
+      tradisional tidak kasih harga sebelum survey. Formula
+      deterministik = harga instan & transparan. Turunkan
+      friction konversi pengunjung -> pembeli.
+   2) Live update di UI (JS onChange input) = engagement. Calon
+      customer yang awalnya "cuma lihat" jadi "mendesain",
+      sehingga lebih likely order. Ini micro-conversion yang
+      menurunkan bounce rate.
+   3) HARGA FORMULA = BUKAN TAWAR-MENAWAR. Customer baru tidak
+      suka negosiasi (itu pattern lama word-of-mouth). Fixed
+      formula membuat Mebel Maaff terlihat profesional &
+      trustworthy.
+
+C. MULTI-KEY INDEXED SEARCH - Pencarian Multi-kunci
+   Lokasi: OrderController::lookup() & PaymentService.php
+   Algoritma: SQL multi-key search dengan Eloquent ORM
+
+   Query:
+     SELECT * FROM orders
+     WHERE order_number = ? OR resi = ? OR phone = ?
+     LIMIT 1
+
+   Atau untuk payment:
+     SELECT * FROM payments
+     WHERE midtrans_transaction_id = ?
+     LIMIT 1
+
+   Optimasi: Eager loading relasi (with(['items',
+   'trackingUpdates'])) -> mencegah N+1 query problem.
+
+   Kompleksitas:
+   - Tanpa index: O(n) (linear search / full table scan)
+   - Dengan index di order_number, resi, phone: O(log n) (B-tree)
+   - Eager loading: O(1) query (1 query ambil orders + 1 query
+     ambil semua items, bukan 1+N query)
+
+   Mengapa algoritma ini dipakai untuk capai target pasar baru:
+   1) Customer baru lebih ingat NOMOR HP daripada nomor order.
+      Multi-key search by phone = UX familiar (seperti cek resi
+      JNE/SiCepat).
+   2) Support share-by-resi: Customer bisa share link tracking
+      ke keluarga/teman (word-of-mouth digital). Siapapun
+      bisa cek tanpa login.
+   3) Eager loading = loading cepat di HP (koneksi terbatas).
+      Target pasar = mobile-first, jadi speed krusial.
+
+D. HASH-BASED LOOKUP - Pencarian Berbasis Tabel Hash
+   Lokasi: routes/web.php (closure /api/shipping-cost/{city})
+           + OrderController::store (ShippingZone lookup)
+   Algoritma: SQL search by primary key / indexed column
+
+   Query:
+     SELECT * FROM shipping_zones WHERE LOWER(city_name) = ?
+     atau
+     ShippingZone::where('city_name', $city)->first()
+
+   Kompleksitas: O(1) sampai O(log n) tergantung index.
+
+   Mengapa algoritma ini dipakai untuk capai target pasar baru:
+   1) Customer baru MEMBANDINGKAN ONGKIR sebelum order. Lookup
+      otomatis vs "tanya admin dulu via WA" = perbedaan besar
+      di konversi.
+   2) JSON REST endpoint siap integrasi API ekspedisi asli
+      (JNE/SiCepat) di masa depan tanpa ubah frontend.
+   3) Default cost fallback = defensive programming: UI tidak
+      crash meskipun kota customer belum terdaftar. Pengalaman
+      tetap mulus.
+
+E. RANDOM SAMPLING - Pengambilan Sampel Acak
+   Lokasi: PageController::home()
+   Algoritma: SQL random sampling (reservoir sampling sederhana)
+
+   Query:
+     SELECT * FROM testimonials
+     WHERE is_published = true
+     ORDER BY RANDOM()
+     LIMIT 3
+
+   Kompleksitas: O(n log n) untuk sort by random + O(1) untuk
+   LIMIT 3. Tidak optimal untuk dataset besar, tapi cukup
+   untuk volume testimoni.
+
+   Mengapa algoritma ini dipakai untuk capai target pasar baru:
+   1) ORANG BARU BUTUH SOCIAL PROOF. Mereka belum kenal Mebel
+      Maaff, testimoni = "trust pinjaman" dari customer lain.
+      Homepage adalah first-impression.
+   2) Random sampling = website terasa "hidup" & "fresh" ->
+      retensi pengunjung meningkat -> lebih banyak yang
+      explore ke halaman lain.
+
+F. RANGE VALIDATION (BOUNDARY CHECKING) - Validasi Rentang
+   Lokasi: PriceCalculatorService::bounds() + OrderController
+           (validate()) + JS di view configurator
+   Algoritma: Range check (min <= input <= max)
+
+   Validasi server-side (Laravel):
+     'length_cm'    => 'required|numeric|min:10|max:300'
+     'width_cm'     => 'required|numeric|min:10|max:200'
+     'thickness_cm' => 'required|numeric|min:1|max:10'
+
+   Validasi client-side (JS):
+     Ambil min/max dari server -> validate di browser sebelum
+     submit.
+
+   Kompleksitas: O(1) per field.
+
+   Mengapa algoritma ini dipakai untuk capai target pasar baru:
+   1) Customer baru tidak boleh diganggu "error" setelah
+      submit (UX buruk = bounce). Validasi client-side real-
+      time = UX cepat & mulus.
+   2) Server-side validation = keamanan. Mencegah GIGO
+      (Garbage In, Garbage Out) & input berbahaya.
+
+G. CRYPTOGRAPHIC HASH ALGORITHM (BCRYPT) - Hashing Kriptografis
+   Lokasi: .env.example (BCRYPT_ROUNDS=12)
+   Algoritma: Bcrypt (Blowfish-based hashing)
+
+   Catatan: BCRYPT_ROUNDS=12 artinya 2^12 = 4096 iterasi --
+   standar OWASP untuk penyimpanan password.
+
+   Kompleksitas: O(2^rounds) -- sengaja lambat untuk mencegah
+   brute-force attack.
+
+   Mengapa algoritma ini dipakai untuk capai target pasar baru:
+   1) Target pasar = customer baru yang akan注册 di admin
+      panel. Password harus disimpan AMAN. Bcrypt = standar
+      industri, bukan MD5/SHA1 yang sudah obsolete.
+   2) Trust baru = data aman. Kalau customer tahu data mereka
+      di-hash dengan benar, trust meningkat.
+
+H. CONCURRENCY-SAFE SEQUENTIAL ID GENERATOR - Generator ID
+   Lokasi: app/Models/Order.php (generateOrderNumber)
+   Algoritma: Database transaction + pessimistic lock (lockForUpdate)
+
+   Pseudocode:
+     BEGIN TRANSACTION
+       count = SELECT COUNT(*) FROM orders WHERE YEAR(created_at)=YEAR
+       LOCK FOR UPDATE
+       seq = count + 1
+       order_number = "MM/{YEAR}/{seq}"
+     COMMIT
+
+   Kompleksitas: O(1) per generate (dengan locking, serializable).
+
+   Mengapa algoritma ini dipakai untuk capai target pasar baru:
+   1) Nomor order harus UNIK dan SEQUENTIAL (MM/2026/0001, 0002,
+      ...) -- ini yang dilihat customer di resi/kuitansi. Format
+      sequential lebih mudah diingat customer baru.
+   2) lockForUpdate() mencegah RACE CONDITION: jika 2 customer
+      order di detik bersamaan, tidak ada nomor duplikat. Trust
+      terjaga.
+
+I. RANDOM UNIQUE IDENTIFIER (UUID-LIKE) WITH COLLISION DETECTION
+   Lokasi: app/Models/Order.php (generateResi)
+   Algoritma: Random string generation + retry on collision
+
+   Format: MM{YYMMDD}{4-char alphanumeric}
+   Contoh: MM250604A1B2
+
+   Pseudocode:
+     candidate = "MM" + date + Str::random(4)
+     while (candidate exists in DB) and attempts < 5:
+         candidate = "MM" + date + Str::random(4)
+     return candidate
+
+   Kompleksitas: O(k) dengan k = jumlah retry (maks 5).
+   Probabilitas collision sangat rendah (36^4 = 1.679.616
+   kemungkinan untuk 4 char alphanumeric).
+
+   Mengapa algoritma ini dipakai untuk capai target pasar baru:
+   1) Resi adalah KUNCI UTAMA yang dishare ke customer.
+      Format pendek + tanggal = manusiawi & mudah diingat.
+   2) Collision detection (max 5 retry) memastikan resi selalu
+      unik meskipun probabilitas collision rendah.
+
+J. STATUS-CODE MAPPING (PATTERN MATCHING) - Pemetaan Kode Status
+   Lokasi: app/Services/PaymentService.php (processCallback)
+   Algoritma: Pattern matching (match expression PHP 8+)
+
+   Pseudocode:
+     new_status = match (status_code) {
+         '200' => 'success',
+         '201' => 'pending',
+         default => 'failed'
+     }
+
+   Kompleksitas: O(1) -- hash-based dispatch.
+
+   Mengapa algoritma ini dipakai untuk capai target pasar baru:
+   1) Integrasi payment gateway (Midtrans) = HARUS untuk capai
+      pasar baru yang ingin bayar online. Pattern matching
+      yang clean = mudah di-maintain saat status code
+      bertambah.
+   2) Order state transition TERTANAM di payment callback
+      (DP success -> production; pelunasan success -> ready).
+      Ini OTOMATIS, customer tidak perlu manual konfirmasi.
+
+--------------------------------------------------------------------------------
+3. STATUS IMPLEMENTASI
+--------------------------------------------------------------------------------
+
+[SUDAH TERIMPLEMENTASI - bukti kode]
+
+  [X] Finite State Machine (FSM) Order Workflow
+        - 8 state, transisi eksplisit
+        - Update via Admin + Payment callback
+  [X] Deterministic Linear Pricing Formula (PriceCalculatorService)
+  [X] Multi-key Indexed Search (order_number OR resi OR phone)
+        - Eager loading untuk cegah N+1
+  [X] Hash-based Lookup (ShippingZone by city_name)
+        - JSON REST endpoint
+  [X] Random Sampling (Testimonial homepage, 3 acak)
+  [X] Range/Boundary Validation (server + client two-tier)
+  [X] Bcrypt Hashing (BCRYPT_ROUNDS=12, standar OWASP)
+  [X] Concurrency-safe Sequential ID Generator (DB transaction +
+        lockForUpdate)
+  [X] Random Unique Identifier (resi) dengan collision detection
+  [X] Status Code Mapping (Midtrans callback -> internal status)
+
+[BELUM DIIMPLEMENTASI - rekomendasi untuk capai target pasar]
+
+  [ ] Collaborative Filtering / Content-based Filtering
+        (algoritma rekomendasi produk "Customer yang pesan
+        lemari jati ini juga pesan pintu mahogany")
+  [ ] TF-IDF / Cosine Similarity (search produk di portfolio
+      dengan kata kunci natural)
+  [ ] Referral/Affiliate Tracking Algorithm (kode unik per
+        customer, otomatis track siapa yang refer siapa)
+  [ ] A/B Testing Framework (uji 2 versi landing page untuk
+        lihat mana yang convert lebih tinggi)
+  [ ] SEO Scoring Algorithm (auto-suggest perbaikan meta tag)
+  [ ] Sentiment Analysis untuk testimonial (auto-flag review
+        negatif untuk dimoderasi admin)
+  [ ] Geolocation-based Shipping Cost (pakai Haversine Formula
+        untuk hitung jarak, bukan lookup zone manual)
+  [ ] Caching Algorithm (Redis/Memcached) untuk
+        testimonial/product -- agar tidak hit DB tiap page
+        load (kompleksitas jadi O(1) dari cache)
+
+--------------------------------------------------------------------------------
+3. STATUS IMPLEMENTASI
+--------------------------------------------------------------------------------
+
+[SUDAH TERIMPLEMENTASI - bukti kode]
+
+  [X] Waterfall phases terdokumentasi
+        - PDF requirements (frozen)
+        - Stitch design prototype (approved)
+        - Laravel implementation
+        - PHPUnit test setup
+  [X] Price Calculator Service (Laravel)
+  [X] Order State Machine (status enum + admin update)
+  [X] Order Lookup multi-field (order_number / resi / phone)
+  [X] Shipping Zone API endpoint (/api/shipping-cost/{city})
+  [X] Testimonial Random Sampling di homepage
+  [X] Configurator two-tier validation
+  [X] Split Payment DP 50% (Order::create dp_amount)
+  [X] CRUD Admin (Order, Testimoni, Shipping, Pricing)
+  [X] Document-driven artifacts: CLAUDE.md, PRODUCT.md, README.md
+
+[BELUM DIIMPLEMENTASI - rekomendasi untuk capai target pasar]
+
+  [ ] Unit test untuk PriceCalculatorService
+  [ ] Feature test untuk OrderController::store & lookup
+  [ ] SEO meta tag dinamis per halaman
+  [ ] Schema.org JSON-LD untuk LocalBusiness
+  [ ] Blog/konten edukatif (SEO long-tail keyword)
+  [ ] WhatsApp floating button dengan pre-filled text
+  [ ] Algoritma referral/kode unik (word-of-mouth digital)
+  [ ] Analytics (Plausible/GA4) untuk ukur sumber traffic
+  [ ] Retargeting pixel untuk visitor yang belum order
+
+--------------------------------------------------------------------------------
+4. RINGKASAN SINGKAT
+--------------------------------------------------------------------------------
+
+  Pertanyaan                  | Jawaban
+  ----------------------------|----------------------------------------
+  Metode pengembangan?        | WATERFALL (primer) + PROTOTYPE
+                              | (desain UI) + AI-assisted coding
+  Mengapa Waterfall?          | Requirements jelas & stabil (PDF),
+                              | tim kecil, klien UMKM butuh
+                              | kepastian milestone, teknologi
+                              | mature (tidak perlu R&D sprint)
+  Algoritma capai target?     | Price Calculator, Order State
+                              | Machine, Lookup Tracking,
+                              | Shipping Zone, Testimonial
+                              | Randomization, Configurator
+                              | Validation
+  Status implementasi?        | SUDAH - semua algoritma jadi
+                              | kode Laravel & berjalan
+  Target pasar?               | Customer baru (28-55 th,
+                              | design-conscious, anti-mass-
+                              | market, mobile-first, WhatsApp-
+                              | native, butuh transparansi)
+
+================================================================================
+END OF FILE
+================================================================================

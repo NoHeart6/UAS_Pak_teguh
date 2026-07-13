@@ -1,0 +1,388 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/admin';
+
+@theme {
+    --font-display: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+    --color-surface: #faf7f5;
+    --color-surface-dim: #e3ddd9;
+    --color-surface-bright: #fcf9f8;
+    --color-surface-container-lowest: #ffffff;
+    --color-surface-container-low: #f5f0ec;
+    --color-surface-container: #ede7e2;
+    --color-surface-container-high: #e7e0db;
+    --color-surface-container-highest: #e1dad5;
+    --color-on-surface: #1f1a17;
+    --color-on-surface-variant: #52443b;
+    --color-outline: #85746a;
+    --color-outline-variant: #d8c8bd;
+    --color-primary: #322214;
+    --color-on-primary: #ffffff;
+    --color-secondary: #904c2e;
+    --color-on-secondary: #ffffff;
+    --color-error: #ba1a1a;
+    --color-on-error: #ffffff;
+    --color-background: #faf7f5;
+    --color-on-background: #1f1a17;
+
+    /* Sidebar */
+    --color-sidebar: #1a1109;
+    --color-sidebar-surface: #261b12;
+    --color-sidebar-hover: #3a2b1f;
+    --color-sidebar-active: #904c2e;
+    --color-sidebar-text: #c9bbb0;
+    --color-sidebar-text-dim: #8a7a6e;
+    --color-sidebar-divider: #2f2219;
+
+    /* Status colors — warm palette */
+    --color-status-pending: #92400e;
+    --color-status-pending-bg: #fef1e6;
+    --color-status-materials: #9a3412;
+    --color-status-materials-bg: #feead9;
+    --color-status-cutting: #075985;
+    --color-status-cutting-bg: #e5f0f9;
+    --color-status-finishing: #9f1239;
+    --color-status-finishing-bg: #fce8ed;
+    --color-status-qc: #5b21b6;
+    --color-status-qc-bg: #efe9fb;
+    --color-status-ready: #065f46;
+    --color-status-ready-bg: #e2f0eb;
+    --color-status-shipped: #1d4ed8;
+    --color-status-shipped-bg: #e5edfc;
+    --color-status-delivered: #166534;
+    --color-status-delivered-bg: #e5f0e8;
+
+    /* Cards */
+    --color-card-bg: #ffffff;
+    --color-card-border: #e8e0da;
+}
+
+/* ================================================
+   BASE
+   ================================================ */
+html { scrollbar-width: thin; scrollbar-color: var(--color-outline-variant) transparent; }
+
+@utility btn-press {
+    transition: transform 120ms var(--ease-out);
+    &:active { transform: scale(0.97); }
+}
+
+@utility text-balance { text-wrap: balance; }
+@utility text-pretty { text-wrap: pretty; }
+@utility icon-fill { font-variation-settings: 'FILL' 1; }
+
+/* ================================================
+   SIDEBAR — dark wood workshop panel
+   ================================================ */
+.sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.08) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar { width: 4px; }
+.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }
+.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+
+/* Wood grain texture on sidebar */
+.sidebar-wood {
+    background-color: var(--color-sidebar);
+    background-image:
+        radial-gradient(ellipse at 30% 20%, rgba(255, 220, 180, 0.06) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 80%, rgba(0, 0, 0, 0.25) 0%, transparent 60%),
+        repeating-linear-gradient(2deg,
+            rgba(255, 245, 230, 0.025) 0px,
+            rgba(255, 245, 230, 0.025) 1px,
+            transparent 1px,
+            transparent 4px,
+            rgba(0, 0, 0, 0.04) 4px,
+            rgba(0, 0, 0, 0.04) 5px,
+            transparent 5px,
+            transparent 10px);
+}
+
+/* Nav item */
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+    color: var(--color-sidebar-text);
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.nav-item:hover {
+    background-color: var(--color-sidebar-hover);
+    color: #fff;
+}
+.nav-item-active {
+    background-color: rgba(144, 76, 46, 0.15) !important;
+    color: #f5c7b0 !important;
+}
+.nav-item-active .nav-icon {
+    font-variation-settings: 'FILL' 1;
+    color: var(--color-secondary) !important;
+}
+
+/* ================================================
+   CARDS
+   ================================================ */
+.admin-card {
+    background-color: var(--color-card-bg);
+    border: 1px solid var(--color-card-border);
+    border-radius: 0.875rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: box-shadow 250ms ease, border-color 250ms ease;
+}
+.admin-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border-color: #ddd0c6;
+}
+
+/* KPI cards — warm, dimensional, with top accent bar */
+.kpi-card {
+    position: relative;
+    padding: 1.25rem 1.25rem 1.125rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--color-card-border);
+    background-color: var(--color-card-bg);
+    overflow: hidden;
+    transition: box-shadow 300ms ease, transform 300ms ease, border-color 300ms ease;
+}
+.kpi-card:hover {
+    box-shadow: 0 8px 28px rgba(50, 34, 20, 0.08);
+    transform: translateY(-3px);
+    border-color: #d6c8bc;
+}
+.kpi-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, transparent 50%);
+    pointer-events: none;
+}
+/* Colored top accent per card using border-image trick */
+.kpi-card-revenue { border-top: 3px solid #059669; }
+.kpi-card-orders  { border-top: 3px solid #322214; }
+.kpi-card-production { border-top: 3px solid #0284c7; }
+.kpi-card-dp     { border-top: 3px solid #904c2e; }
+
+/* Empty state containers */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--color-on-surface-variant);
+}
+.empty-state-icon {
+    font-size: 2.75rem;
+    opacity: 0.25;
+    margin-bottom: 0.75rem;
+}
+.empty-state-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-on-surface-variant);
+}
+.empty-state-desc {
+    font-size: 0.8125rem;
+    margin-top: 0.25rem;
+    opacity: 0.7;
+}
+
+/* Section heading with subtle line */
+.section-heading {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+.section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-card-border), transparent);
+}
+
+/* ================================================
+   TABLES
+   ================================================ */
+.admin-table-header {
+    background-color: var(--color-surface-container-low);
+    border-bottom: 1px solid var(--color-card-border);
+}
+.admin-table-header th {
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+}
+
+/* ================================================
+   STATUS BADGES
+   ================================================ */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 600;
+    border: 1px solid;
+}
+.status-badge::before {
+    content: '';
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background-color: currentColor;
+}
+
+/* ================================================
+   MODAL
+   ================================================ */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-color: rgba(0,0,0,0.45);
+    backdrop-filter: blur(4px);
+}
+.modal-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 51;
+    margin: auto;
+    height: fit-content;
+    max-height: calc(100vh - 2rem);
+    max-width: 32rem;
+    width: calc(100% - 2rem);
+    overflow-y: auto;
+    background-color: var(--color-card-bg);
+    border-radius: 1rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: modal-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes modal-in {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ================================================
+   TIMELINE
+   ================================================ */
+.timeline-dot {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: var(--color-primary);
+    color: white;
+}
+.timeline-line {
+    width: 2px;
+    flex: 1;
+    background-color: var(--color-outline-variant);
+    margin-top: 0.25rem;
+}
+
+/* ================================================
+   FILTER / FORM
+   ================================================ */
+.filter-input {
+    width: 100%;
+    border-radius: 0.5rem;
+    border: 1px solid var(--color-card-border);
+    background-color: var(--color-surface);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--color-on-surface);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.filter-input:focus {
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 0 3px rgba(144, 76, 46, 0.1);
+    outline: none;
+}
+
+/* ================================================
+   PIPELINE STEPS (kontraktor)
+   ================================================ */
+.pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    border: 1px solid;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+.pipeline-step:first-child { border-radius: 0.375rem 0 0 0.375rem; }
+.pipeline-step:last-child { border-radius: 0 0.375rem 0.375rem 0; }
+.pipeline-step:not(:last-child) { border-right-width: 0; }
+.pipeline-step-done {
+    background-color: #065f46;
+    border-color: #065f46;
+    color: white;
+}
+.pipeline-step-active {
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+    color: white;
+}
+.pipeline-step-pending {
+    background-color: var(--color-surface-container);
+    border-color: var(--color-card-border);
+    color: var(--color-on-surface-variant);
+}
+
+/* ================================================
+   ANIMATIONS
+   ================================================ */
+.admin-content {
+    animation: page-in 0.3s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+    .kpi-card:hover { transform: none !important; }
+}
+
+/* ================================================
+   AUTH (login)
+   ================================================ */
+@keyframes fade-rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.anim-rise { animation: fade-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
